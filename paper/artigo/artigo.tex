@@ -26,7 +26,7 @@ Ponta Grossa, PR, Brazil}}
 Person detection at the edge keeps images on the device, works without a network and costs little to run.
 We study a 3,585-parameter convolutional network that decides whether a $96\times 96$ grayscale frame
 contains a person. The network is trained on synthetic images and deployed as float and as full-integer INT8
-firmware on three boards: a Raspberry Pi Pico 2 H (RP2350), an STM32 Nucleo-L476RG (Cortex-M4F) and an
+firmware on four boards: a Raspberry Pi Pico 2 H (RP2350), an STM32 Nucleo-L476RG (Cortex-M4F) and an
 ESP32-C6 without a floating-point unit. We implement the INT8 inference in portable C, bit-exact with the
 TensorFlow Lite reference kernels on 1,002 test inputs. Every board reproduces the PC reference on 40 fixed
 cases, passes seven protocol tests and matches the float model's class on all 360 frames of four test videos.
@@ -109,10 +109,11 @@ With a simplified rounding, 40 of the 1,002 outputs differ by at most 7/256. The
 reference rounding.
 
 \section{Hardware and Measurement Protocol}
-We run the same network on three boards. The Raspberry Pi Pico 2 H uses an RP2350 at 150\,MHz with a
+We run the same network on four boards. The Raspberry Pi Pico 2 H uses an RP2350 at 150\,MHz with a
 floating-point unit and is built with the Pico SDK. The STM32 Nucleo-L476RG uses a Cortex-M4F at 80\,MHz with a
 floating-point unit and is built with arm-none-eabi-gcc, without a vendor HAL. The ESP32-C6 uses a 32-bit
-RISC-V core at 160\,MHz without a floating-point unit and is built with ESP-IDF. A PC sends each frame over the
+RISC-V core at 160\,MHz without a floating-point unit and is built with ESP-IDF. The ESP32-C3 SuperMini uses a 32-bit
+RISC-V core at 160\,MHz without a floating-point unit and is built with ESP-IDF 5.5.6. A PC sends each frame over the
 USB serial link. The board replies with the probability, the class, the event state and the on-device inference
 time, measured with the cycle counter (DWT on the Nucleo), the microsecond timer of the Pico SDK, or the
 \texttt{esp\_timer} of ESP-IDF.
@@ -258,7 +259,8 @@ Board & float & INT8 & float & INT8 & float & INT8 \\
 \midrule
 Pico 2 H & 65.3 & 47.9 & 200 & 39 & 45 & 39 \\
 Nucleo-L476RG & 368.8 & 223.1 & 82 & 37 & 32 & 21 \\
-ESP32-C6 & 1,037.8 & 94.6 & 98 & 53 & 211 & 201 \\
+ESP32-C6 & 1,037.8 & 94.6 & 98 & 53 & 211 & 201 \
+ESP32-C3 & 1,876.0 & 159.0 & 142 & 97 & 190 & 179 \\
 \bottomrule
 \end{tabular}
 \end{table}

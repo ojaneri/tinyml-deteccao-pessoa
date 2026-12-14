@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const VIDEOS = { "pessoa_atravessa.webm": "Pessoa atravessa", "pessoa_entra_e_sai.webm": "Entra e sai",
                    "pessoa_para.webm": "Pessoa para", "corredor_vazio.webm": "Corredor vazio" };
-  const CORES = { "pico2": "#1f9d57", "nucleo-l476rg": "#d9730d", "esp32-c6-lcd": "#8b4fd0" };
+  const CORES = { "pico2": "#1f9d57", "nucleo-l476rg": "#d9730d", "esp32-c6-lcd": "#8b4fd0", "esp32-c3-supermini": "#0c8599" };
   const OUTRAS = ["#c2255c", "#1c7ed6", "#0c8599", "#a0720b"];
   const video = $("demoVideo");
   let placas = [], escolhidas = [], nomeVideo = "pessoa_atravessa.webm", series = [], cartoes = [];
