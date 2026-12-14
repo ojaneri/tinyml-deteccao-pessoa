@@ -56,7 +56,7 @@ This work answers three research questions:
 \end{itemize}
 
 We contribute (i) a C implementation of the INT8 network that reproduces the TensorFlow Lite reference
-output on every tested input, (ii) firmware for three boards in both float and INT8 form, (iii) a test battery
+output on every tested input, (ii) firmware for four boards in both float and INT8 form, (iii) a test battery
 that checks each board against the PC on the same bytes, and (iv) published measurements for all six builds,
 with the session logs of every frame. The paper is organized as follows. Section~II reviews related work.
 Section~III describes the model and its training, Section~IV the quantization, and Section~V the hardware and the
@@ -73,7 +73,7 @@ Person detection is one of the reference tasks for microcontrollers. The Visual 
 defines the same kind of decision, whether a person is present, on $96\times 96$ images for
 microcontroller-class devices~\cite{chowdhery2019}. The PIROPO database provides indoor sequences recorded from
 fixed cameras with annotated occupancy, which we use as an independent real-scene test set~\cite{delblanco2021}.
-Our work differs from these in three ways: it reports the same network on three boards with different
+Our work differs from these in three ways: it reports the same network on four boards with different
 arithmetic units, it compares the boards against a PC reference on identical bytes, and it measures the same
 frames before and after quantization.
 
@@ -389,7 +389,7 @@ measuring energy per frame and the variance across units, and (iv) porting the b
 serial protocol published in the repository.
 
 \section{Conclusion}
-A 3,585-parameter person detector trained only on synthetic scenes runs on three microcontrollers in float and in INT8.
+A 3,585-parameter person detector trained only on synthetic scenes runs on four microcontrollers in float and in INT8.
 The INT8 implementation reproduces the TensorFlow Lite reference output, returns the same decision as the float model on
 every frame measured on the boards, and reduces the median inference time by up to $11\times$ and the RAM by up to $5\times$,
 depending on the board. On real indoor sequences the INT8 model gives the same detection and alarm counts as the float model, and both

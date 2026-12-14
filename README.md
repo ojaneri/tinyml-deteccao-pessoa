@@ -20,7 +20,7 @@ placa em "Dados das placas" para ver os resultados gravados nela, ou conecte a s
 
 Isso mostra que a placa calcula o mesmo que o PC. Não mostra que o modelo acerta em cenas reais.
 
-As três também passaram nos 7 testes de protocolo e deram a mesma classe que o PC nos 360 quadros dos
+As quatro também passaram nos 7 testes de protocolo e deram a mesma classe que o PC nos 360 quadros dos
 vídeos de exemplo (`contribuicoes/*/relatorio.md`).
 
 ## Quantização INT8
