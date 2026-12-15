@@ -4,10 +4,10 @@
 Autores: Osvaldo Janeri Filho, Norton Tessaroli Dezonet e Vinicius Antunes
 
 Trabalho de Sistemas Embarcados: um classificador pequeno (96×96, cinza) que roda **local** na placa,
-um simulador no navegador e a comparação quadro a quadro entre os dois.
+um simulador local (no seu computador) e a comparação quadro a quadro entre os dois.
 
-**Simulador online:** https://ojaneri.github.io/tinyml-deteccao-pessoa/ — escolha um vídeo, escolha uma
-placa em "Dados das placas" para ver os resultados gravados nela, ou conecte a sua pela USB (Chrome ou Edge).
+**Página do trabalho (publicada):** https://ojaneri.github.io/tinyml-deteccao-pessoa/ — placas, quantização,
+artigo, vídeos e código. **Não tem simulador**: ele roda só no seu computador (veja "Simulador no seu PC" abaixo).
 
 ## Resultados em placas reais
 
@@ -16,12 +16,13 @@ placa em "Dados das placas" para ver os resultados gravados nela, ou conecte a s
 | Pico 2 H | RP2350, 150 MHz | 40 de 40 | 5e-7 | 65 ms | 200 KB | 45 KB |
 | Nucleo-L476RG | STM32L476RG, 80 MHz | 40 de 40 | 5e-7 | 369 ms | 82 KB | 32 KB |
 | ESP32-C6-LCD-1.47 | ESP32-C6, 160 MHz, sem FPU | 40 de 40 | 5e-7 | 1.038 ms | 98 KB | 211 KB |
-| ESP32-C3 SuperMini (FLOAT) | ESP32-C3, 160 MHz | 40 de 40 | 5e-7 | 1.876 ms | 142 KB | 190 KB |
+| ESP32-C3 SuperMini (INT8) | ESP32-C3, 160 MHz | 40 de 40 | 5e-7 | 159 ms | 97 KB | 179 KB |
 
 Isso mostra que a placa calcula o mesmo que o PC. Não mostra que o modelo acerta em cenas reais.
 
-As quatro também passaram nos 7 testes de protocolo e deram a mesma classe que o PC nos 360 quadros dos
-vídeos de exemplo (`contribuicoes/*/relatorio.md`).
+As três primeiras (Pico 2 H, Nucleo e ESP32-C6) também passaram nos 7 testes de protocolo e deram a mesma
+classe que o PC nos 360 quadros dos vídeos de exemplo (`contribuicoes/*/relatorio.md`). A ESP32-C3 foi medida
+só nos 40 casos e na versão INT8.
 
 ## Quantização INT8
 
@@ -45,21 +46,21 @@ diferem em até 7/256.
 | Pico 2 H (RP2350, com FPU) | 65 ms / 200 KB / 45 KB | 48 ms / 39 KB / 39 KB | cerca de 1,4× mais rápido, RAM 5× menor |
 | Nucleo-L476RG (Cortex-M4F, com FPU) | 369 ms / 82 KB / 32 KB | 224 ms / 37 KB / 21 KB | cerca de 1,6× mais rápido, RAM 2× menor |
 | ESP32-C6-LCD (RISC-V, **sem FPU**) | 1.038 ms / 98 KB / 211 KB | 95 ms / 53 KB / 201 KB | cerca de 11× mais rápido, RAM quase 2× menor |
-| ESP32-C3 SuperMini (ESP32-C3, 160 MHz) | 1.876 ms / 142 KB / 190 KB | 159 ms / 97 KB / 179 KB | cerca de 11,8× mais rápido, RAM 1,5× menor |
+| ESP32-C3 SuperMini (ESP32-C3, 160 MHz) | não medido em float | 159 ms / 97 KB / 179 KB | só o INT8 foi medido |
 
 A flash da ESP32 quase não cai porque a maior parte é o sistema e o código da tela, e não o modelo, que
 tem só 3.585 parâmetros.
 
 **E a qualidade?** Quase não muda. Nos 360 quadros dos vídeos, o INT8 dá a mesma classe que o float em
-todos. A probabilidade difere, em média, 0,003 (no máximo 0,031). Nos vídeos sintéticos, os dois acertam
-99,2%. A fragilidade do modelo continua: com o quadro escuro ou muito claro, o resultado cai para cerca de
+todos (nas três placas medidas nesse teste). A probabilidade difere, em média, 0,003 (no máximo 0,031). Nos vídeos sintéticos, os dois acertam
+99,2% (detecção 99,1%, falso alarme 0,7%). A fragilidade do modelo continua: com o quadro escuro ou muito claro, o resultado cai para cerca de
 41% a 59% de quadros mantidos, nos dois. A quantização acelera e economiza memória; não melhora o acerto.
 
 Os números do INT8 ficam em `contribuicoes/*-int8/` (com `variante: int8` em `info.json`). O painel do
 simulador mostra float e INT8 lado a lado. Para gerar o INT8 de novo: `python modelo/treinar.py` e
 `python pico2h/gerar_int8_h.py`.
 
-**Artigo (IEEE, em inglês):** [Tiny Person Detection on Three MCUs](https://ojaneri.github.io/tinyml-deteccao-pessoa/paper/artigo/artigo.pdf) (fonte em `paper/artigo/artigo.tex`).
+**Artigo (IEEE, em inglês):** [Tiny Person Detection on Four MCUs](https://ojaneri.github.io/tinyml-deteccao-pessoa/paper/artigo/artigo.pdf) (fonte em `paper/artigo/artigo.tex`).
 
 ## Treinamento
 Feito no PC (TensorFlow/Keras, `modelo/treinar.py`), com 4.000 imagens **sintéticas** e 800 de validação.
@@ -97,7 +98,7 @@ Critério de aprovação: 40 de 40 na mesma classe e diferença máxima de 0,001
 Ele deve pedir seu OK antes de gravar a placa e antes de enviar qualquer coisa.
 Até agora os scripts só foram usados no Windows e por nós; se algo falhar, abra uma *issue*.
 
-**Simulador no seu PC** (ver a placa ao vivo): `python servidor.py` e abra
+**Simulador no seu PC** (ferramenta local, fora do site; ver a placa ao vivo): `python servidor.py` e abra
 `http://localhost:8000/simulador/` no **Chrome ou Edge**.
 
 
@@ -133,14 +134,15 @@ são opcionais (midia/<placa>.jpg), sem GPS nos metadados. Só abra o PR depois 
 aprovação: 40 de 40 na mesma classe e diferença máxima de 0,001 em relação ao PC.
 
 ## Pastas
-- `simulador/` — vídeo de exemplo ou enviado, registro sincronizado, comparação com a placa.
+- `simulador/` — ferramenta local: vídeo de exemplo ou enviado, registro sincronizado, comparação com a placa.
+- `index.html` e `placas.js` — página pública (GitHub Pages), sem simulador.
 - `firmware/nucleo-l476rg/` — firmware para STM32 (testado).
 - `firmware/esp32-c6-lcd/` — firmware para ESP32-C6 com tela (testado; `python compilar.py COM8`).
 - `pico2h/` — inferência em C e firmware do Pico 2; `teste/` compara placa × PC.
 - `docs/PROTOCOLO.md` — protocolo serial para portar a outras placas.
 - `modelo/` — treino, quantização INT8 e pesos.
 - `videos/` — vídeos de exemplo **sintéticos**.
-- `contribuicoes/` — dados enviados pelos alunos (aparecem no simulador online após o merge).
+- `contribuicoes/` — dados enviados pelos alunos (aparecem na página e no simulador após o merge).
 
 ## Situação
 
@@ -151,15 +153,14 @@ aprovação: 40 de 40 na mesma classe e diferença máxima de 0,001 em relação
 | Pico 2 H | **Testado**: 40/40, diferença máx. 5e-7, 65 ms por quadro |
 | Nucleo-L476RG | **Testada**: 40/40, diferença máx. 5e-7, 369 ms por quadro, 82 KB de RAM, 32 KB de flash |
 | ESP32-C6-LCD-1.47 | **Testada**: 40/40, diferença máx. 5e-7, 1,03 s por quadro. Tela conferida em vídeo |
-| ESP32-C3 SuperMini (FLOAT) | **Testada**: 40/40, diferença máx. 5e-7, 1,876 s por quadro, 142 KB de RAM, 190 KB de flash |
+| ESP32-C3 SuperMini (INT8) | **Testada**: 40/40, diferença máx. 5e-7, 159 ms por quadro, 97 KB de RAM, 179 KB de flash. Versão float **não medida** |
 | Outras placas | Ainda não portado: o `AGENTS.md` orienta como fazer |
-| Modelo INT8 nas 4 placas | **Testado**: 40/40 com o PC, 360/360 quadros iguais ao float. Pico 2: 48 ms; Nucleo: 224 ms; ESP32-C6: 95 ms; ESP32-C3: 159 ms (ver Quantização INT8) |
+| Modelo INT8 nas 4 placas | **40/40 com o PC nas quatro.** 360 quadros de vídeo e 7 testes de protocolo: nas três primeiras (Pico 2 H, Nucleo, ESP32-C6). Pico 2: 48 ms; Nucleo: 224 ms; ESP32-C6: 95 ms; ESP32-C3: 159 ms (ver Quantização INT8) |
 | Modelo INT8 em validação | 97,6% em validação **sintética** |
-| Cenas reais | **Falha**: na base PIROPO, 99% de falso alarme nas cenas vazias |
+| Cenas reais | **Falha**: na base PIROPO (765 quadros), detecta 100% das pessoas, mas aponta pessoa em 99,2% dos quadros vazios (falso alarme). Acurácia 65,8%, contra 65,5% de um chute "sempre pessoa" |
 
 ## Dados reais
-Vídeos reais não vão neste repositório. Você pode enviar os seus no simulador (eles não saem do
-navegador nem do seu PC). A base [PIROPO](https://sites.google.com/site/piropodatabase/) é de uso
+Vídeos reais não vão neste repositório. Você pode usar os seus no simulador local (eles não saem do seu PC). A base [PIROPO](https://sites.google.com/site/piropodatabase/) é de uso
 só para pesquisa: baixe na origem, não redistribua e cite del-Blanco et al. (2021).
 `modelo/treinar_real.py PASTA` e `modelo/experimentos/` mostram os testes feitos com ela
 (usar a diferença para uma foto da cena vazia reduziu bastante o falso alarme; ainda não adotado).

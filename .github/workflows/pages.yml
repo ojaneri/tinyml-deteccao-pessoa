@@ -21,7 +21,15 @@ jobs:
       - run: python3 gerar_indice.py
       - run: |
           mkdir -p _site
-          rsync -a --exclude='*.mp4' --exclude='*.zip' --exclude='.git' --exclude='firmware' --exclude='pico2h' --exclude='scratchpad' --exclude='node_modules' --exclude='logs' . _site/
+          # so o site publico: pagina, placas.js, imagens, videos curtos das placas, PDF e indice. O simulador
+          # (simulador/, modelo/, firmware/, pico2h/) e os videos grandes (*.mp4) ficam fora do Pages.
+          mkdir -p _site/midia _site/videos _site/paper/artigo _site/contribuicoes
+          cp index.html placas.js _site/
+          cp .nojekyll _site/
+          cp midia/*.jpg midia/*.webm _site/midia/
+          cp videos/*.webm _site/videos/
+          cp paper/artigo/artigo.pdf _site/paper/artigo/
+          cp contribuicoes/indice.json _site/contribuicoes/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

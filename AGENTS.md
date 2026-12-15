@@ -63,12 +63,13 @@ Critério fixo: 40/40 na mesma classe e diferença máxima de 1e-3 em relação 
 falhar, não afrouxe o critério: investigue (ordem dos pesos, `/255`, bytes perdidos) e rode de novo.
 Com modelo INT8 a diferença será maior: registre como variante INT8, com a diferença medida.
 
-## 5. Conferir no simulador
-`iniciar_simulador.bat` (ou `python servidor.py`) e abrir `http://localhost:8000/simulador/`.
+## 5. Conferir no simulador (ferramenta local)
+O simulador **não** está no site público: roda só no computador. `iniciar_simulador.bat` (ou `python servidor.py`) e abrir `http://localhost:8000/simulador/`.
 Em "Dados das placas", escolha a sua placa: os quatro vídeos devem aparecer com 90 quadros cada.
 Para ver ao vivo: "Conectar placa" (Chrome ou Edge) → porta → "Iniciar análise".
 
 ## 6. Enviar os dados
+O GitHub Pages publica só a página (`index.html`, `placas.js`, `midia/`, `videos/` curtos, `paper/artigo/artigo.pdf` e `contribuicoes/indice.json`). Simulador, modelo e firmware não vão ao site.
 - Mostre ao aluno o `relatorio.md` e o que vai ser enviado. O repositório é **público**.
 - Inclua no Pull Request a pasta `contribuicoes/<apelido>-<placa>/` e, se o firmware for novo,
   `firmware/<placa>/` (só fontes e o binário, sem pasta de build).

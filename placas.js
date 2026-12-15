@@ -1,6 +1,7 @@
 /* Painel "Dados das placas": reproducao animada dos registros de placas reais (contribuicoes/indice.json),
  * comparando com o simulador no mesmo quadro. Nada aqui e medido ao vivo. */
 (() => {
+  const RAIZ = new URL("./", document.currentScript.src).href;
   const $ = id => document.getElementById(id);
   const VIDEOS = { "pessoa_atravessa.webm": "Pessoa atravessa", "pessoa_entra_e_sai.webm": "Entra e sai",
                    "pessoa_para.webm": "Pessoa para", "corredor_vazio.webm": "Corredor vazio" };
@@ -101,7 +102,7 @@
     const tinta = getComputedStyle(document.documentElement).getPropertyValue("--tinta").trim();
     incluir("simulador", tinta, serie(quadros(base, nomeVideo), 1, 0), { simulador: true });
     comDados.forEach(p => incluir(nomePlaca(p), corDe(p),
-      serie(quadros(p, nomeVideo), 2, real() ? p.latencia_ms / 1000 : 0), { placa: p }, `../midia/${p.placa}.jpg`));
+      serie(quadros(p, nomeVideo), 2, real() ? p.latencia_ms / 1000 : 0), { placa: p }, `${RAIZ}midia/${p.placa}.jpg`));
     if (!laco) laco = requestAnimationFrame(animar);
     desenhar();
   }
@@ -193,7 +194,7 @@
     if (escolhidas.length !== 1 || !/^[A-Za-z0-9_-]+$/.test(escolhidas[0].placa)) return;
     const nome = escolhidas[0].placa;
     const f = criar("figure"), v = criar("video");
-    v.src = `../midia/${nome}.webm`; v.muted = v.loop = v.autoplay = v.playsInline = v.controls = true;
+    v.src = `${RAIZ}midia/${nome}.webm`; v.muted = v.loop = v.autoplay = v.playsInline = v.controls = true;
     v.addEventListener("error", () => f.remove());
     f.append(v, criar("figcaption", "status", "Filmagem da placa durante um teste (" +
       (nome.startsWith("esp32") ? "a tela mostra o resultado" : "LED verde aceso = pessoa detectada") +
@@ -205,7 +206,7 @@
     nomeVideo = nome;
     [...$("placaVideos").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.video === nome ? "true" : "false"));
     videoTocou = false; inicio = performance.now();
-    video.src = "../videos/" + nome;
+    video.src = RAIZ + "videos/" + nome;
     video.play().catch(() => {});
     preparar();
   }
@@ -225,7 +226,7 @@
     $("placaVideos").appendChild(b);
   });
 
-  fetch("../contribuicoes/indice.json", { cache: "no-store" })
+  fetch(RAIZ + "contribuicoes/indice.json", { cache: "no-store" })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(lista => {
       placas = lista;
